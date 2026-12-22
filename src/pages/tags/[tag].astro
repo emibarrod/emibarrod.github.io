@@ -1,0 +1,123 @@
+---
+import FormattedDate from '../../components/FormattedDate.astro';
+import TagList from '../../components/TagList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+	getAllTags,
+	getPublishedBlogPosts,
+	getPublishedTils,
+	slugifyTag,
+	type BlogEntry,
+	type TilEntry,
+} from '../../utils/content';
+
+export async function getStaticPaths() {
+	const [tags, posts, tils] = await Promise.all([
+		getAllTags(),
+		getPublishedBlogPosts(),
+		getPublishedTils(),
+	]);
+
+	return tags.map((tag) => ({
+		params: { tag: tag.slug },
+		props: {
+			tagName: tag.name,
+			posts: posts.filter((p) => p.data.tags.some((t) => slugifyTag(t) === tag.slug)),
+			tils: tils.filter((t) => t.data.tags.some((tg) => slugifyTag(tg) === tag.slug)),
+		},
+	}));
+}
+
+interface Props {
+	tagName: string;
+	posts: BlogEntry[];
+	tils: TilEntry[];
+}
+
+const { tagName, posts, tils } = Astro.props;
+---
+
+<BaseLayout
+	title={`#${tagName}`}
+	description={`Articles and TIL notes tagged with #${tagName}.`}
+	maxWidth="4xl"
+>
+	<div class="mb-6">
+		<a
+			href="/tags"
+			class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+		>
+			← All tags
+		</a>
+	</div>
+
+	<header class="mb-10 border-b border-[var(--border)] pb-8">
+		<h1 class="font-mono text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+			#{tagName}
+		</h1>
+		<p class="mt-2 text-sm text-[var(--text-muted)]">
+			{posts.length} {posts.length === 1 ? 'article' : 'articles'} · {tils.length}{' '}
+			{tils.length === 1 ? 'TIL note' : 'TIL notes'}
+		</p>
+	</header>
+
+	{
+		posts.length > 0 && (
+			<section class="mb-12">
+				<h2 class="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+					Blog Articles
+				</h2>
+				<div class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+					{posts.map((post) => (
+						<article class="group py-5">
+							<a href={`/blog/${post.id}/`} class="block">
+								<div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+									<h3 class="text-base font-semibold text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+										{post.data.title}
+									</h3>
+									<FormattedDate
+										date={post.data.pubDate}
+										class="shrink-0 font-mono text-xs text-[var(--text-subtle)]"
+									/>
+								</div>
+								<p class="mt-1 text-sm text-[var(--text-muted)]">{post.data.description}</p>
+							</a>
+							<div class="mt-3">
+								<TagList tags={post.data.tags} />
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+		)
+	}
+
+	{
+		tils.length > 0 && (
+			<section>
+				<h2 class="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+					TIL Notes
+				</h2>
+				<ul class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+					{tils.map((til) => (
+						<li class="px-4 py-3.5">
+							<a
+								href={`/til/${til.id}/`}
+								class="group flex flex-col justify-between gap-1 sm:flex-row sm:items-center"
+							>
+								<span class="text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+									{til.data.title}
+								</span>
+								<FormattedDate
+									date={til.data.pubDate}
+									iso
+									class="shrink-0 font-mono text-xs text-[var(--text-subtle)]"
+								/>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</BaseLayout>

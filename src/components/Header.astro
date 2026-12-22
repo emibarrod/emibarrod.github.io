@@ -1,82 +1,142 @@
 ---
-import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+import { NAV_LINKS, SITE_HANDLE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<header>
-	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
-		<div class="internal-links">
-			<HeaderLink href="/">Inicio</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/about">Sobre mí</HeaderLink>
+<header
+	class="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md"
+>
+	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
+		<a
+			href="/"
+			class="group inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+		>
+			<span
+				class="inline-flex h-6 w-6 items-center justify-center rounded bg-[var(--text)] font-mono text-xs font-bold text-[var(--bg)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white"
+			>
+				eb
+			</span>
+			<span>{SITE_HANDLE}</span>
+		</a>
+
+		<nav aria-label="Primary navigation" class="hidden items-center gap-1 md:flex">
+			{
+				NAV_LINKS.map((link) => {
+					const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+					return (
+						<a
+							href={link.href}
+							aria-current={active ? 'page' : undefined}
+							class:list={[
+								'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+								active
+									? 'bg-[var(--surface-subtle)] text-[var(--text)]'
+									: 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]',
+							]}
+						>
+							{link.label}
+						</a>
+					);
+				})
+			}
+		</nav>
+
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				data-search-open
+				aria-label="Search articles and TIL notes"
+				class="inline-flex h-8 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+			>
+				<svg
+					class="h-3.5 w-3.5"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<circle cx="11" cy="11" r="8"></circle>
+					<path d="m21 21-4.3-4.3"></path>
+				</svg>
+				<span class="hidden sm:inline">Search</span>
+				<kbd
+					class="hidden rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1 font-mono text-[10px] text-[var(--text-subtle)] sm:inline"
+				>
+					⌘K
+				</kbd>
+			</button>
+
+			<ThemeToggle />
+
+			<button
+				type="button"
+				id="mobile-menu-toggle"
+				aria-label="Open menu"
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)] md:hidden cursor-pointer"
+			>
+				<svg
+					class="h-4 w-4"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<line x1="4" x2="20" y1="6" y2="6"></line>
+					<line x1="4" x2="20" y1="12" y2="12"></line>
+					<line x1="4" x2="20" y1="18" y2="18"></line>
+				</svg>
+			</button>
 		</div>
-		<div class="social-links">
-			<a href="https://www.linkedin.com/in/emibarrod/" target="_blank">
-				<span class="sr-only">LinkedIn Emilio Barragán</span>
-				<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
-					<path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
-				  </svg>
-			</a>
-			<a href="https://github.com/emibarrod" target="_blank">
-				<span class="sr-only">GitHub Emilio Barragán</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32"
-					><path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					></path></svg
-				>
-			</a>
-			<a href="https://x.com/emibarrod" target="_blank">
-				<span class="sr-only">Twitter Emilio Barragán</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32"
-					><path
-						fill="currentColor"
-						d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334 0-.14 0-.282-.006-.422A6.685 6.685 0 0 0 16 3.542a6.658 6.658 0 0 1-1.889.518 3.301 3.301 0 0 0 1.447-1.817 6.533 6.533 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.325 9.325 0 0 1-6.767-3.429 3.289 3.289 0 0 0 1.018 4.382A3.323 3.323 0 0 1 .64 6.575v.045a3.288 3.288 0 0 0 2.632 3.218 3.203 3.203 0 0 1-.865.115 3.23 3.23 0 0 1-.614-.057 3.283 3.283 0 0 0 3.067 2.277A6.588 6.588 0 0 1 .78 13.58a6.32 6.32 0 0 1-.78-.045A9.344 9.344 0 0 0 5.026 15z"
-					></path></svg
-				>
-			</a>
+	</div>
+
+	<nav
+		id="mobile-menu"
+		aria-label="Mobile navigation"
+		class="hidden border-t border-[var(--border)] bg-[var(--bg)] px-5 py-3 md:hidden"
+	>
+		<div class="flex flex-col gap-1">
+			{
+				NAV_LINKS.map((link) => {
+					const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+					return (
+						<a
+							href={link.href}
+							aria-current={active ? 'page' : undefined}
+							class:list={[
+								'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+								active
+									? 'bg-[var(--surface-subtle)] text-[var(--text)]'
+									: 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]',
+							]}
+						>
+							{link.label}
+						</a>
+					);
+				})
+			}
 		</div>
 	</nav>
 </header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+<script>
+	const toggle = document.getElementById('mobile-menu-toggle');
+	const menu = document.getElementById('mobile-menu');
+	if (toggle && menu) {
+		toggle.addEventListener('click', () => {
+			const isHidden = menu.classList.toggle('hidden');
+			toggle.setAttribute('aria-expanded', String(!isHidden));
+		});
 	}
-	nav {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
-	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
-		display: flex;
-	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
-		}
-	}
-</style>
+</script>

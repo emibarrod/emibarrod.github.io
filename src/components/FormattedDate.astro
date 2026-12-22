@@ -1,17 +1,18 @@
 ---
 interface Props {
 	date: Date;
+	iso?: boolean;
+	class?: string;
 }
 
-const { date } = Astro.props;
----
-
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
+const { date, iso = false, class: className = '' } = Astro.props;
+const formatted = iso
+	? date.toISOString().slice(0, 10)
+	: date.toLocaleDateString('en-US', {
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',
-		})
-	}
-</time>
+		});
+---
+
+<time datetime={date.toISOString()} class={className}>{formatted}</time>

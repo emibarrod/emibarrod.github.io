@@ -1,86 +1,164 @@
 ---
 import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import MermaidHydrator from '../components/MermaidHydrator.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import TagList from '../components/TagList.astro';
+import BaseLayout from './BaseLayout.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: CollectionEntry<'blog'>;
+	headings: MarkdownHeading[];
+	minutesRead?: string;
+	prevPost?: CollectionEntry<'blog'> | null;
+	nextPost?: CollectionEntry<'blog'> | null;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { post, headings, minutesRead, prevPost, nextPost } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, draft, heroImage } = post.data;
 ---
 
-<html lang="es">
-	<head>
-		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
-	</head>
+<BaseLayout
+	title={title}
+	description={description}
+	image={heroImage}
+	type="article"
+	publishedTime={pubDate}
+	maxWidth="5xl"
+>
+	<div class="mb-8">
+		<a
+			href="/blog"
+			class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+		>
+			← Back to Blog
+		</a>
+	</div>
 
-	<body>
-		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+	<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
+		<article data-pagefind-body class="min-w-0">
+			<span class="hidden" data-pagefind-meta="type">Blog</span>
+
+			<header class="mb-10 border-b border-[var(--border)] pb-8">
+				<div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-[var(--text-muted)]">
+					<FormattedDate date={pubDate} />
+					{
+						minutesRead && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>{minutesRead}</span>
+							</>
+						)
+					}
+					{
+						updatedDate && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>
+									Updated <FormattedDate date={updatedDate} />
+								</span>
+							</>
+						)
+					}
+					{
+						draft && (
+							<span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+								DRAFT
+							</span>
+						)
+					}
 				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							{pubDate && <FormattedDate date={pubDate} />}
-							{
-								updatedDate && (
-									<div class="last-updated-on">
-										Última actualización el <FormattedDate date={updatedDate} />
-									</div>
-								)
-							}
+
+				<h1
+					data-pagefind-meta="title"
+					class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl"
+				>
+					{title}
+				</h1>
+
+				<p class="mt-4 text-base text-[var(--text-muted)] sm:text-lg">
+					{description}
+				</p>
+
+				{
+					tags.length > 0 && (
+						<div class="mt-5">
+							<TagList tags={tags} size="sm" />
 						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
-					<slot />
-				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+					)
+				}
+
+				{
+					heroImage && (
+						<div class="mt-8 overflow-hidden rounded-xl border border-[var(--border)]">
+							<Image
+								src={heroImage}
+								alt={title}
+								width={1020}
+								height={510}
+								class="w-full object-cover"
+							/>
+						</div>
+					)
+				}
+			</header>
+
+			<!-- Mobile TOC renders here; desktop TOC renders in right column -->
+			<div class="lg:hidden">
+				<TableOfContents headings={headings} />
+			</div>
+
+			<div class="prose prose-editorial max-w-none">
+				<slot />
+			</div>
+
+			{
+				(prevPost || nextPost) && (
+					<nav
+						aria-label="Adjacent articles"
+						class="mt-16 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+					>
+						<div>
+							{prevPost && (
+								<a
+									href={`/blog/${prevPost.id}/`}
+									class="group block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+								>
+									<span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">
+										← Previous
+									</span>
+									<p class="mt-1 text-sm font-medium text-[var(--text)] group-hover:text-[var(--accent)]">
+										{prevPost.data.title}
+									</p>
+								</a>
+							)}
+						</div>
+						<div class="sm:text-right">
+							{nextPost && (
+								<a
+									href={`/blog/${nextPost.id}/`}
+									class="group block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+								>
+									<span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">
+										Next →
+									</span>
+									<p class="mt-1 text-sm font-medium text-[var(--text)] group-hover:text-[var(--accent)]">
+										{nextPost.data.title}
+									</p>
+								</a>
+							)}
+						</div>
+					</nav>
+				)
+			}
+		</article>
+
+		<div class="hidden lg:block">
+			<TableOfContents headings={headings} />
+		</div>
+	</div>
+
+	<MermaidHydrator />
+</BaseLayout>

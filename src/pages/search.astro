@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title="Search"
+	description="Search across all blog articles and TIL notes on emibarrod.com."
+	maxWidth="3xl"
+>
+	<header class="mb-8 border-b border-[var(--border)] pb-6">
+		<h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">Search</h1>
+		<p class="mt-2 text-base text-[var(--text-muted)]">
+			Instant full-text search across Blog articles and TIL notes.
+		</p>
+	</header>
+
+	<div class="relative">
+		<input
+			id="page-search-input"
+			type="search"
+			placeholder="Search for Airflow, dbt, BigQuery, Python..."
+			autocomplete="off"
+			autofocus
+			class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--accent)] focus:outline-none"
+		/>
+	</div>
+
+	<div id="page-search-results" class="mt-6 space-y-3">
+		<p class="text-sm text-[var(--text-subtle)]">Start typing to search.</p>
+	</div>
+</BaseLayout>
+
+<script>
+	interface PagefindResultData {
+		url: string;
+		excerpt: string;
+		meta?: { title?: string; type?: string };
+	}
+
+	interface PagefindModule {
+		init?: () => Promise<void>;
+		search: (query: string) => Promise<{
+			results: Array<{ data: () => Promise<PagefindResultData> }>;
+		}>;
+	}
+
+	const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+	const resultsEl = document.getElementById('page-search-results');
+
+	let pagefind: PagefindModule | null = null;
+	let unavailable = false;
+	let timer: number | undefined;
+
+	async function ensurePagefind() {
+		if (pagefind || unavailable) return;
+		try {
+			const pagefindPath = '/pagefind/pagefind.js';
+			pagefind = (await import(/* @vite-ignore */ pagefindPath)) as PagefindModule;
+			if (pagefind.init) await pagefind.init();
+		} catch {
+			unavailable = true;
+		}
+	}
+
+	input?.addEventListener('input', () => {
+		const query = input.value.trim();
+		window.clearTimeout(timer);
+		if (!resultsEl) return;
+
+		if (!query) {
+			resultsEl.innerHTML = '<p class="text-sm text-[var(--text-subtle)]">Start typing to search.</p>';
+			return;
+		}
+
+		timer = window.setTimeout(async () => {
+			await ensurePagefind();
+			if (unavailable || !pagefind) {
+				resultsEl.innerHTML =
+					'<p class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--text-muted)]">The Pagefind search index is built during <code class="font-mono">npm run build</code>. Run <code class="font-mono">npm run preview</code> to test search locally.</p>';
+				return;
+			}
+
+			const search = await pagefind.search(query);
+			const items = await Promise.all(search.results.slice(0, 15).map((r) => r.data()));
+
+			if (items.length === 0) {
+				resultsEl.innerHTML = `<p class="text-sm text-[var(--text-muted)]">No results found for "${query.replace(/</g, '&lt;')}".</p>`;
+				return;
+			}
+
+			resultsEl.innerHTML = items
+				.map((item) => {
+					const badge = item.meta?.type
+						? `<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">${item.meta.type}</span>`
+						: '';
+					return `
+						<a href="${item.url}" class="block rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]">
+							<div class="flex items-center justify-between gap-2">
+								<h2 class="text-base font-semibold text-[var(--text)]">${item.meta?.title || item.url}</h2>
+								${badge}
+							</div>
+							<p class="mt-1.5 text-sm text-[var(--text-muted)]">${item.excerpt}</p>
+						</a>
+					`;
+				})
+				.join('');
+		}, 150);
+	});
+</script>

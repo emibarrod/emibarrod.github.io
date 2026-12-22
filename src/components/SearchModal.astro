@@ -1,0 +1,177 @@
+---
+---
+
+<div
+	id="search-modal"
+	role="dialog"
+	aria-modal="true"
+	aria-label="Search site"
+	class="no-print fixed inset-0 z-50 hidden items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-xs"
+>
+	<div
+		id="search-panel"
+		class="w-full max-w-xl overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+	>
+		<div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+			<svg
+				class="h-4 w-4 shrink-0 text-[var(--text-subtle)]"
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<circle cx="11" cy="11" r="8"></circle>
+				<path d="m21 21-4.3-4.3"></path>
+			</svg>
+			<input
+				id="search-input"
+				type="search"
+				placeholder="Search blog posts and TIL notes..."
+				autocomplete="off"
+				class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none"
+			/>
+			<button
+				type="button"
+				data-search-close
+				class="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
+			>
+				ESC
+			</button>
+		</div>
+
+		<div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+			<p class="px-2 py-6 text-center text-xs text-[var(--text-subtle)]">
+				Type to search across articles and TIL notes.
+			</p>
+		</div>
+
+		<div
+			class="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-[11px] text-[var(--text-subtle)]"
+		>
+			<span>Powered by Pagefind</span>
+			<a href="/search" class="transition-colors hover:text-[var(--accent)]">Open full search →</a>
+		</div>
+	</div>
+</div>
+
+<script>
+	interface PagefindResultData {
+		url: string;
+		excerpt: string;
+		meta?: { title?: string; type?: string };
+	}
+
+	interface PagefindModule {
+		init?: () => Promise<void>;
+		search: (query: string) => Promise<{
+			results: Array<{ data: () => Promise<PagefindResultData> }>;
+		}>;
+	}
+
+	const modal = document.getElementById('search-modal');
+	const input = document.getElementById('search-input') as HTMLInputElement | null;
+	const resultsEl = document.getElementById('search-results');
+
+	let pagefind: PagefindModule | null = null;
+	let pagefindUnavailable = false;
+	let debounceTimer: number | undefined;
+
+	async function loadPagefind() {
+		if (pagefind || pagefindUnavailable) return;
+		try {
+			const pagefindPath = '/pagefind/pagefind.js';
+			pagefind = (await import(/* @vite-ignore */ pagefindPath)) as PagefindModule;
+			if (pagefind.init) await pagefind.init();
+		} catch {
+			pagefindUnavailable = true;
+		}
+	}
+
+	function openModal() {
+		if (!modal || !input) return;
+		modal.classList.remove('hidden');
+		modal.classList.add('flex');
+		document.body.style.overflow = 'hidden';
+		input.focus();
+		loadPagefind();
+	}
+
+	function closeModal() {
+		if (!modal) return;
+		modal.classList.add('hidden');
+		modal.classList.remove('flex');
+		document.body.style.overflow = '';
+	}
+
+	document.querySelectorAll('[data-search-open]').forEach((el) => {
+		el.addEventListener('click', openModal);
+	});
+
+	document.querySelectorAll('[data-search-close]').forEach((el) => {
+		el.addEventListener('click', closeModal);
+	});
+
+	modal?.addEventListener('click', (e) => {
+		if (e.target === modal) closeModal();
+	});
+
+	window.addEventListener('keydown', (e) => {
+		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+			e.preventDefault();
+			if (modal?.classList.contains('hidden')) openModal();
+			else closeModal();
+		} else if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+			closeModal();
+		}
+	});
+
+	input?.addEventListener('input', () => {
+		const query = input.value.trim();
+		window.clearTimeout(debounceTimer);
+
+		if (!resultsEl) return;
+		if (!query) {
+			resultsEl.innerHTML =
+				'<p class="px-2 py-6 text-center text-xs text-[var(--text-subtle)]">Type to search across articles and TIL notes.</p>';
+			return;
+		}
+
+		debounceTimer = window.setTimeout(async () => {
+			await loadPagefind();
+			if (pagefindUnavailable || !pagefind) {
+				resultsEl.innerHTML =
+					'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">Search index is generated on production build (<code class="font-mono">npm run build</code>). Run <code class="font-mono">npm run preview</code> to test locally.</p>';
+				return;
+			}
+
+			const search = await pagefind.search(query);
+			const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+
+			if (top.length === 0) {
+				resultsEl.innerHTML = `<p class="px-2 py-6 text-center text-xs text-[var(--text-subtle)]">No results for "${query.replace(/</g, '&lt;')}".</p>`;
+				return;
+			}
+
+			resultsEl.innerHTML = top
+				.map((item) => {
+					const badge = item.meta?.type
+						? `<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">${item.meta.type}</span>`
+						: '';
+					return `
+						<a href="${item.url}" class="block rounded-lg p-3 transition-colors hover:bg-[var(--surface-subtle)]">
+							<div class="flex items-center justify-between gap-2">
+								<span class="font-medium text-[var(--text)]">${item.meta?.title || item.url}</span>
+								${badge}
+							</div>
+							<p class="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">${item.excerpt}</p>
+						</a>
+					`;
+				})
+				.join('');
+		}, 150);
+	});
+</script>

@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import MermaidHydrator from '../components/MermaidHydrator.astro';
+import TagList from '../components/TagList.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	entry: CollectionEntry<'til'>;
+}
+
+const { entry } = Astro.props;
+const { title, description, pubDate, tags, draft } = entry.data;
+---
+
+<BaseLayout
+	title={`TIL: ${title}`}
+	description={description ?? title}
+	type="article"
+	publishedTime={pubDate}
+	maxWidth="3xl"
+>
+	<div class="mb-8">
+		<a
+			href="/til"
+			class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+		>
+			← Back to TIL
+		</a>
+	</div>
+
+	<article data-pagefind-body>
+		<span class="hidden" data-pagefind-meta="type">TIL</span>
+
+		<header class="mb-8 border-b border-[var(--border)] pb-6">
+			<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+				<span
+					class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]"
+				>
+					TIL
+				</span>
+				<FormattedDate date={pubDate} />
+				{
+					draft && (
+						<span class="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+							DRAFT
+						</span>
+					)
+				}
+			</div>
+
+			<h1
+				data-pagefind-meta="title"
+				class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl"
+			>
+				{title}
+			</h1>
+
+			{
+				tags.length > 0 && (
+					<div class="mt-4">
+						<TagList tags={tags} size="sm" />
+					</div>
+				)
+			}
+		</header>
+
+		<div class="prose prose-editorial max-w-none">
+			<slot />
+		</div>
+	</article>
+
+	<MermaidHydrator />
+</BaseLayout>

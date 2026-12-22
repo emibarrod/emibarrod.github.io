@@ -1,0 +1,36 @@
+---
+import { slugifyTag } from '../utils/content';
+
+interface Props {
+	tags: string[];
+	size?: 'sm' | 'xs';
+	link?: boolean;
+}
+
+const { tags, size = 'xs', link = true } = Astro.props;
+const baseClasses =
+	size === 'sm'
+		? 'inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] transition-colors'
+		: 'inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] transition-colors';
+---
+
+{
+	tags.length > 0 && (
+		<ul class="flex flex-wrap gap-1.5 list-none m-0 p-0">
+			{tags.map((tag) => (
+				<li>
+					{link ? (
+						<a
+							href={`/tags/${slugifyTag(tag)}/`}
+							class={`${baseClasses} hover:border-[var(--accent)] hover:text-[var(--accent)]`}
+						>
+							#{tag}
+						</a>
+					) : (
+						<span class={baseClasses}>#{tag}</span>
+					)}
+				</li>
+			))}
+		</ul>
+	)
+}

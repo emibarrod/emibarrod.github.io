@@ -1,0 +1,24 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import TilEntry from '../../layouts/TilEntry.astro';
+import { getPublishedTils } from '../../utils/content';
+
+export async function getStaticPaths() {
+	const tils = await getPublishedTils();
+	return tils.map((entry) => ({
+		params: { slug: entry.id },
+		props: { entry },
+	}));
+}
+
+interface Props {
+	entry: CollectionEntry<'til'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<TilEntry entry={entry}>
+	<Content />
+</TilEntry>

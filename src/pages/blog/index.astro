@@ -1,114 +1,101 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
+import { render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import TagList from '../../components/TagList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedBlogPosts, slugifyTag } from '../../utils/content';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = await getPublishedBlogPosts();
+const enrichedPosts = await Promise.all(
+	posts.map(async (post) => {
+		const { remarkPluginFrontmatter } = await render(post);
+		return {
+			post,
+			minutesRead: remarkPluginFrontmatter?.minutesRead as string | undefined,
+		};
+	}),
 );
+
+const tagCounts = new Map<string, { name: string; slug: string; count: number }>();
+for (const { post } of enrichedPosts) {
+	for (const tag of post.data.tags) {
+		const slug = slugifyTag(tag);
+		const existing = tagCounts.get(slug);
+		if (existing) existing.count += 1;
+		else tagCounts.set(slug, { name: tag, slug, count: 1 });
+	}
+}
+const tags = Array.from(tagCounts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 ---
 
-<!doctype html>
-<html lang="es">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout
+	title="Blog"
+	description="Long-form articles on data engineering, dbt, Airflow, BigQuery, Python, and AI-assisted workflows."
+	maxWidth="4xl"
+>
+	<header class="mb-10 border-b border-[var(--border)] pb-8">
+		<h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">Blog</h1>
+		<p class="mt-3 max-w-2xl text-base text-[var(--text-muted)]">
+			Long-form articles on data engineering, pipeline architecture, dbt, Python, developer experience, and AI-assisted workflows.
+		</p>
+
+		{
+			tags.length > 0 && (
+				<div class="mt-5 flex flex-wrap items-center gap-2">
+					<span class="font-mono text-xs text-[var(--text-subtle)]">Topics:</span>
+					{tags.map((tag) => (
+						<a
+							href={`/tags/${tag.slug}/`}
+							class="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						>
+							#{tag.name}
+							<span class="text-[var(--text-subtle)]">{tag.count}</span>
+						</a>
+					))}
+				</div>
+			)
+		}
+	</header>
+
+	{
+		enrichedPosts.length === 0 ? (
+			<div class="rounded-xl border border-dashed border-[var(--border)] p-10 text-center">
+				<p class="text-sm text-[var(--text-muted)]">No published articles yet. Check back soon.</p>
+			</div>
+		) : (
+			<div class="divide-y divide-[var(--border)]">
+				{enrichedPosts.map(({ post, minutesRead }) => (
+					<article class="group py-7 first:pt-0">
+						<a href={`/blog/${post.id}/`} class="block">
+							<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--text-subtle)]">
+								<FormattedDate date={post.data.pubDate} />
+								{minutesRead && (
+									<>
+										<span aria-hidden="true">·</span>
+										<span>{minutesRead}</span>
+									</>
+								)}
+								{post.data.draft && (
+									<span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+										DRAFT
+									</span>
+								)}
+							</div>
+							<h2 class="mt-2 text-xl font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+								{post.data.title}
+							</h2>
+							<p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+								{post.data.description}
+							</p>
+						</a>
+						{post.data.tags.length > 0 && (
+							<div class="mt-4">
+								<TagList tags={post.data.tags} />
+							</div>
+						)}
+					</article>
+				))}
+			</div>
+		)
+	}
+</BaseLayout>

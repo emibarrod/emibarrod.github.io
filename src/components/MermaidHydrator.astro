@@ -1,0 +1,45 @@
+---
+---
+
+<script>
+	async function renderMermaidDiagrams() {
+		const containers = Array.from(document.querySelectorAll<HTMLElement>('[data-mermaid]'));
+		if (containers.length === 0) return;
+
+		// Preserve raw diagram source on first run so we can re-render on theme change
+		containers.forEach((container) => {
+			if (!container.dataset.source) {
+				const pre = container.querySelector('pre.mermaid');
+				container.dataset.source = pre ? pre.textContent ?? '' : '';
+			}
+		});
+
+		const { default: mermaid } = await import('mermaid');
+		const isDark = document.documentElement.dataset.theme === 'dark';
+
+		mermaid.initialize({
+			startOnLoad: false,
+			securityLevel: 'loose',
+			theme: isDark ? 'dark' : 'neutral',
+			fontFamily: 'Inter Variable, ui-sans-serif, system-ui, sans-serif',
+		});
+
+		for (let i = 0; i < containers.length; i++) {
+			const container = containers[i];
+			const source = container.dataset.source || '';
+			if (!source.trim()) continue;
+			try {
+				const id = `mermaid-svg-${i}-${Date.now()}`;
+				const { svg } = await mermaid.render(id, source);
+				container.innerHTML = svg;
+			} catch (err) {
+				console.error('Mermaid render error:', err);
+			}
+		}
+	}
+
+	renderMermaidDiagrams();
+	window.addEventListener('theme-change', () => {
+		renderMermaidDiagrams();
+	});
+</script>

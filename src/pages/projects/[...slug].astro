@@ -1,0 +1,86 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllProjects } from '../../utils/content';
+
+export async function getStaticPaths() {
+	const projects = await getAllProjects();
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={project.data.title} description={project.data.description} maxWidth="3xl">
+	<div class="mb-8">
+		<a
+			href="/projects"
+			class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+		>
+			← Back to Projects
+		</a>
+	</div>
+
+	<article>
+		<header class="mb-8 border-b border-[var(--border)] pb-6">
+			<div class="flex items-center gap-3 font-mono text-xs text-[var(--text-subtle)]">
+				<span>{project.data.year}</span>
+				<span aria-hidden="true">·</span>
+				<span class="capitalize">{project.data.status}</span>
+			</div>
+			<h1 class="mt-2 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+				{project.data.title}
+			</h1>
+			<p class="mt-3 text-base text-[var(--text-muted)]">{project.data.description}</p>
+
+			<div class="mt-5 flex flex-wrap items-center gap-2">
+				{
+					project.data.tech.map((tech) => (
+						<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+							{tech}
+						</span>
+					))
+				}
+			</div>
+
+			{
+				(project.data.repoUrl || project.data.demoUrl) && (
+					<div class="mt-5 flex flex-wrap gap-3">
+						{project.data.repoUrl && (
+							<a
+								href={project.data.repoUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								View Source ↗
+							</a>
+						)}
+						{project.data.demoUrl && (
+							<a
+								href={project.data.demoUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center rounded-lg bg-[var(--text)] px-3.5 py-1.5 font-mono text-xs text-[var(--bg)] transition-opacity hover:opacity-90"
+							>
+								Open Live Site ↗
+							</a>
+						)}
+					</div>
+				)
+			}
+		</header>
+
+		<div class="prose prose-editorial max-w-none">
+			<Content />
+		</div>
+	</article>
+</BaseLayout>

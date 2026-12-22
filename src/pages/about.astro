@@ -1,25 +1,96 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import { Image } from 'astro:assets';
+import profilePhoto from '../assets/emilio_barragan.jpg';
+import { AUTHOR_NAME, SOCIAL_LINKS } from '../consts';
+import { cvData } from '../data/cv';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<Layout
-	title="Sobre mí"
-	description="Emilio Barragán"
+<BaseLayout
+	title="About"
+	description="About Emilio Barragán Rodríguez — Data Engineer building scalable pipelines, dbt models, and AI-assisted workflows."
+	maxWidth="3xl"
 >
-	<p>
-		¡Hola! Soy Emilio Barragán, un apasionado de los datos y la tecnología. Desde que comencé mi carrera, me he dedicado a construir y mantener los sistemas que permiten a las empresas aprovechar al máximo su información. Me encanta el reto de transformar datos en bruto en ideas claras y accionables.
-	</p>
+	<header class="mb-10 flex flex-col gap-6 border-b border-[var(--border)] pb-8 sm:flex-row sm:items-center">
+		<Image
+			src={profilePhoto}
+			alt={AUTHOR_NAME}
+			width={128}
+			height={128}
+			class="h-24 w-24 shrink-0 rounded-2xl border border-[var(--border)] object-cover"
+		/>
+		<div>
+			<h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">About</h1>
+			<p class="mt-2 text-base text-[var(--text-muted)]">
+				Data Engineer based in Seville, Spain (working remotely). Turning raw data into reliable products and developer-friendly workflows.
+			</p>
+		</div>
+	</header>
 
-	<p>
-		En este blog, quiero compartir lo que he aprendido en mi camino. Escribiré sobre temas que me interesan, desde los fundamentos de cómo se organizan los datos hasta las últimas tendencias en el mundo de la tecnología. Mi objetivo es que encuentres aquí algo útil, ya sea que estés empezando o que ya tengas experiencia en este campo.
-	</p>
+	<div class="prose prose-editorial max-w-none">
+		<p>
+			Hi! I'm <strong>Emilio Barragán Rodríguez</strong>, a Data Engineer with over five years of experience
+			across data engineering, analytics, and applied machine learning.
+		</p>
 
-	<p>
-		Más allá de mi trabajo, soy una persona curiosa a la que le encanta aprender. Siempre estoy explorando nuevas ideas y formas de hacer las cosas.
-	</p>
+		<p>
+			Currently, I work as a Data Engineer at <strong>Adsmurai</strong> on the Adsmurai Marketing Platform,
+			building the Airflow, dbt, and BigQuery pipelines behind its client-facing marketing analytics—from
+			terabyte-scale Google Keywords data to Mailchimp, social listening, and HubSpot CRM integrations. I also
+			lead our team's AI initiative, designing Claude-based agents, skills, hooks, and shared context to
+			automate recurring engineering work.
+		</p>
 
-	<p>
-		Si quieres charlar sobre alguno de los temas que trato en el blog, o si simplemente te apetece saludar, no dudes en contactarme por mis redes sociales. ¡Gracias por pasarte por aquí!
-	</p>
-</Layout>
+		<p>
+			Previously, I built sustainability data pipelines and refactored core dbt models at
+			<strong>Clarity AI</strong> (where I also cut local development setup time by ~90% for 45+ engineers and
+			analysts), delivered AWS Python ETLs for multi-industry clients at <strong>Smartup</strong>, and started
+			my career in data science and computer vision at <strong>Possible</strong>, <strong>BABEL</strong>,
+			<strong>PwC</strong>, and <strong>Athento</strong>.
+		</p>
+
+		<h2>What I write about</h2>
+		<p>
+			This site is my notebook in public. On the <a href="/blog">Blog</a>, I share deeper posts on data
+			architecture, dbt, Airflow, Python, and AI-assisted engineering. In <a href="/til">TIL</a>, I capture
+			short, practical tricks worth remembering.
+		</p>
+
+		<h2>Core Stack</h2>
+	</div>
+
+	<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+		{
+			cvData.skills.map((group) => (
+				<div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+					<h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
+						{group.category}
+					</h3>
+					<p class="mt-1.5 text-sm text-[var(--text-muted)]">{group.items.join(' · ')}</p>
+				</div>
+			))
+		}
+	</div>
+
+	<section class="mt-12 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+		<h2 class="text-lg font-semibold text-[var(--text)]">Get in touch</h2>
+		<p class="mt-1.5 text-sm text-[var(--text-muted)]">
+			Always happy to chat about data engineering, tooling, or anything I've written here. You can also check out my full <a href="/cv" class="text-[var(--accent)] underline underline-offset-2">CV</a>.
+		</p>
+		<div class="mt-4 flex flex-wrap gap-3">
+			{
+				SOCIAL_LINKS.map((link) => (
+					<a
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 font-mono text-xs text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					>
+						<span>{link.name}</span>
+						<span class="text-[var(--text-subtle)]">{link.handle}</span>
+					</a>
+				))
+			}
+		</div>
+	</section>
+</BaseLayout>
