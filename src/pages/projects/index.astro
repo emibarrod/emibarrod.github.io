@@ -7,80 +7,89 @@ const projects = await getAllProjects();
 
 <BaseLayout
 	title="Projects"
-	description="Selected data engineering initiatives, open-source projects, and technical write-ups."
+	description="Selected projects, experiments, and things I've built."
 	maxWidth="5xl"
 >
 	<header class="mb-10 border-b border-[var(--border)] pb-8">
 		<h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">Projects</h1>
 		<p class="mt-3 max-w-2xl text-base text-[var(--text-muted)]">
-			Selected data engineering systems, tooling initiatives, and personal software projects.
+			Selected projects, experiments, and things I've built.
 		</p>
 	</header>
 
-	<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-		{
-			projects.map((project) => (
-				<article class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--border-strong)]">
-					<div>
-						<div class="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-subtle)]">
-							<span>{project.data.year}</span>
-							<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] capitalize">
-								{project.data.status}
-							</span>
+	{
+		projects.length === 0 ? (
+			<div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center">
+				<p class="text-sm font-medium text-[var(--text)]">No projects listed yet</p>
+				<p class="mt-1 text-xs text-[var(--text-muted)]">
+					New projects will appear here as I publish them.
+				</p>
+			</div>
+		) : (
+			<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+				{projects.map((project) => (
+					<article class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--border-strong)]">
+						<div>
+							<div class="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-subtle)]">
+								<span>{project.data.year}</span>
+								<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] capitalize">
+									{project.data.status}
+								</span>
+							</div>
+
+							<h2 class="mt-3 text-xl font-semibold tracking-tight text-[var(--text)]">
+								<a
+									href={`/projects/${project.id}/`}
+									class="transition-colors hover:text-[var(--accent)]"
+								>
+									{project.data.title}
+								</a>
+							</h2>
+
+							<p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+								{project.data.description}
+							</p>
+
+							<div class="mt-4 flex flex-wrap gap-1.5">
+								{project.data.tech.map((tech) => (
+									<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+										{tech}
+									</span>
+								))}
+							</div>
 						</div>
 
-						<h2 class="mt-3 text-xl font-semibold tracking-tight text-[var(--text)]">
+						<div class="mt-6 flex items-center gap-4 border-t border-[var(--border)] pt-4 font-mono text-xs">
 							<a
 								href={`/projects/${project.id}/`}
-								class="transition-colors hover:text-[var(--accent)]"
+								class="text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
 							>
-								{project.data.title}
+								Read details →
 							</a>
-						</h2>
-
-						<p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-							{project.data.description}
-						</p>
-
-						<div class="mt-4 flex flex-wrap gap-1.5">
-							{project.data.tech.map((tech) => (
-								<span class="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-									{tech}
-								</span>
-							))}
+							{project.data.repoUrl && (
+								<a
+									href={project.data.repoUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+								>
+									Source ↗
+								</a>
+							)}
+							{project.data.demoUrl && (
+								<a
+									href={project.data.demoUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+								>
+									Live ↗
+								</a>
+							)}
 						</div>
-					</div>
-
-					<div class="mt-6 flex items-center gap-4 border-t border-[var(--border)] pt-4 font-mono text-xs">
-						<a
-							href={`/projects/${project.id}/`}
-							class="text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
-						>
-							Read details →
-						</a>
-						{project.data.repoUrl && (
-							<a
-								href={project.data.repoUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-							>
-								Source ↗
-							</a>
-						)}
-						{project.data.demoUrl && (
-							<a
-								href={project.data.demoUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-							>
-								Live ↗
-							</a>
-						)}
-					</div>
-				</article>
-			))
-		}
-	</div>
+					</article>
+				))}
+			</div>
+		)
+	}
 </BaseLayout>

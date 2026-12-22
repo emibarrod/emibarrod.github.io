@@ -3,7 +3,7 @@ export interface ExperienceItem {
 	company: string;
 	employmentType: string;
 	period: string;
-	location: string;
+	location?: string;
 	summary?: string;
 	highlights: string[];
 }
@@ -21,7 +21,6 @@ export interface LanguageItem {
 export interface CVData {
 	name: string;
 	headline: string;
-	location: string;
 	summary: string;
 	links: { label: string; href: string; display: string }[];
 	experience: ExperienceItem[];
@@ -32,7 +31,6 @@ export interface CVData {
 export const cvData: CVData = {
 	name: 'Emilio Barragán Rodríguez',
 	headline: 'Data Engineer',
-	location: 'Seville, Spain · Remote',
 	summary:
 		'Data Engineer with 5+ years of experience across data engineering, analytics, and applied machine learning. Focused on building reliable, terabyte-scale pipelines with Airflow, dbt, BigQuery, and Python, improving developer experience, and designing AI-assisted engineering workflows.',
 	links: [
@@ -80,7 +78,7 @@ export const cvData: CVData = {
 			company: 'Smartup Agencia Growth',
 			employmentType: 'Full-time',
 			period: 'May 2023 – Mar 2024',
-			location: 'Seville, Spain · Remote',
+			location: 'Remote',
 			summary:
 				'Data engineering consultancy for clients across multiple industries, building Python ETLs on AWS (Lambda, EC2).',
 			highlights: [
@@ -96,7 +94,7 @@ export const cvData: CVData = {
 			company: 'Possible Incorporated S.L.',
 			employmentType: 'Full-time',
 			period: 'Jun 2022 – Feb 2023',
-			location: 'Seville, Spain · Remote',
+			location: 'Remote',
 			highlights: [
 				'Built TensorFlow computer-vision models that detect colour codes on mining rock samples and translate them into their meaning.',
 				'Dockerized ML and image-processing applications for deployment.',
@@ -109,7 +107,6 @@ export const cvData: CVData = {
 			company: 'BABEL',
 			employmentType: 'Apprenticeship',
 			period: 'Nov 2021 – Jun 2022',
-			location: 'Seville, Spain',
 			highlights: [
 				'Designed data models for internal Power BI dashboards.',
 				'Built ETL pipelines in Azure Data Factory.',
@@ -120,7 +117,6 @@ export const cvData: CVData = {
 			company: 'PwC España',
 			employmentType: 'Internship',
 			period: 'Jul 2021 – Sep 2021',
-			location: 'Andalusia, Spain',
 			highlights: ['Developed an image-matching ML system using computer vision.'],
 		},
 		{
@@ -128,7 +124,6 @@ export const cvData: CVData = {
 			company: 'Athento: Smart Document Management',
 			employmentType: 'Internship',
 			period: 'Aug 2020 – Jan 2021',
-			location: 'Spain',
 			highlights: [
 				'Implemented data science features in a Django-based document management platform.',
 				'Analysed document data to support those features.',

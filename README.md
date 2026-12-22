@@ -1,6 +1,6 @@
 # emibarrod.com
 
-Personal website, technical blog, TIL log, projects portfolio, and printable CV of **Emilio Barragán Rodríguez**, built with **Astro 5 + Tailwind CSS v4** and hosted on **GitHub Pages**.
+Personal website, blog, TIL log, projects portfolio, and printable CV of **Emilio Barragán Rodríguez**, built with **Astro 5 + Tailwind CSS v4** and hosted on **GitHub Pages**.
 
 ## Commands
 

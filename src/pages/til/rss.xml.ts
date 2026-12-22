@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
 	const tils = await getPublishedTils();
 	return rss({
 		title: `${SITE_TITLE} — TIL`,
-		description: 'Today I Learned notes on data engineering, SQL, dbt, Airflow, and Python.',
+		description: 'Today I Learned notes — short discoveries and lessons on tech and beyond.',
 		site: context.site!,
 		items: tils.map((til) => ({
 			title: `TIL: ${til.data.title}`,

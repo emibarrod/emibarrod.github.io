@@ -15,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				{cvData.name}
 			</h1>
 			<p class="mt-1 text-base text-[var(--text-muted)]">
-				{cvData.headline} · {cvData.location}
+				{cvData.headline}
 			</p>
 			<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-[var(--text-muted)]">
 				{
@@ -88,7 +88,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 							<span class="shrink-0 font-mono text-xs text-[var(--text-subtle)]">{job.period}</span>
 						</div>
 						<p class="mt-0.5 font-mono text-xs text-[var(--text-subtle)]">
-							{job.employmentType} · {job.location}
+							{job.location ? `${job.employmentType} · ${job.location}` : job.employmentType}
 						</p>
 						{job.summary && (
 							<p class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{job.summary}</p>
